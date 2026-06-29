@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NYC Community Resources — AI Assistant</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue: #185FA5;
+    --blue-dark: #0C447C;
+    --blue-light: #E6F1FB;
+    --surface: #ffffff;
+    --surface-1: #f7f7f5;
+    --surface-2: #f0efed;
+    --border: rgba(0,0,0,0.1);
+    --text: #1a1a18;
+    --text-secondary: #5f5e5a;
+    --text-muted: #888780;
+    --radius: 8px;
+    --green: #3B6D11;
+    --green-bg: #EAF3DE;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--surface-1);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: var(--blue);
+    color: #fff;
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  header .icon {
+    width: 42px;
+    height: 42px;
+    background: rgba(255,255,255,0.15);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  header h1 { font-size: 18px; font-weight: 600; margin-bottom: 2px; }
+  header p { font-size: 13px; opacity: 0.8; }
+
+  .badge {
+    margin-left: auto;
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  main {
+    flex: 1;
+    max-width: 720px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 1.5rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .topics {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+  }
+
+  .topic-btn {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 10px 12px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.15s, border-color 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .topic-btn:hover { background: var(--blue-light); border-color: var(--blue); color: var(--blue-dark); }
+  .topic-btn .emoji { font-size: 16px; }
+
+  #chat-box {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    min-height: 360px;
+    max-height: 480px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .msg { display: flex; gap: 10px; align-items: flex-start; }
+  .msg.user { flex-direction: row-reverse; }
+
+  .avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .bot .avatar { background: var(--blue-light); color: var(--blue-dark); }
+  .user .avatar { background: var(--blue); color: #fff; }
+
+  .bubble {
+    padding: 10px 14px;
+    font-size: 14px;
+    line-height: 1.65;
+    max-width: 78%;
+  }
+
+  .bot .bubble {
+    background: var(--surface-1);
+    border: 0.5px solid var(--border);
+    border-radius: 4px 12px 12px 12px;
+    color: var(--text);
+  }
+
+  .user .bubble {
+    background: var(--blue);
+    color: #fff;
+    border-radius: 12px 4px 12px 12px;
+  }
+
+  .typing { display: flex; gap: 5px; align-items: center; padding: 12px 14px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-muted); animation: bounce 1.2s infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+
+  #input-row {
+    display: flex;
+    gap: 8px;
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+  }
+
+  #user-input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-size: 14px;
+    color: var(--text);
+    font-family: inherit;
+    padding: 6px 8px;
+    outline: none;
+  }
+
+  #user-input::placeholder { color: var(--text-muted); }
+
+  #send-btn {
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    padding: 8px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s;
+  }
+
+  #send-btn:hover { background: var(--blue-dark); }
+  #send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .disclaimer {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+    padding-bottom: 0.5rem;
+  }
+
+  footer {
+    background: var(--surface);
+    border-top: 0.5px solid var(--border);
+    padding: 1rem 1.5rem;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  footer a { color: var(--blue); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 500px) {
+    header { padding: 1rem; }
+    .badge { display: none; }
+    #chat-box { min-height: 300px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="icon">🗽</div>
+  <div>
+    <h1>NYC Community Resources</h1>
+    <p>AI-powered help for school, jobs, housing & more</p>
+  </div>
+  <span class="badge">Powered by Claude AI</span>
+</header>
+
+<main>
+  <div class="topics">
+    <button class="topic-btn" onclick="sendChip('How do I apply for financial aid for college?')">
+      <span class="emoji">🎓</span> Financial aid
+    </button>
+    <button class="topic-btn" onclick="sendChip('What free job training programs exist in NYC?')">
+      <span class="emoji">💼</span> Job training
+    </button>
+    <button class="topic-btn" onclick="sendChip('How do I get housing assistance in NYC?')">
+      <span class="emoji">🏠</span> Housing help
+    </button>
+    <button class="topic-btn" onclick="sendChip('Tell me about CUNY colleges and tuition help')">
+      <span class="emoji">📚</span> CUNY schools
+    </button>
+    <button class="topic-btn" onclick="sendChip('What emergency assistance is available in NYC?')">
+      <span class="emoji">🆘</span> Emergency aid
+    </button>
+    <button class="topic-btn" onclick="sendChip('How do I appeal my financial aid after withdrawing from classes?')">
+      <span class="emoji">📋</span> Aid appeals
+    </button>
+  </div>
+
+  <div id="chat-box">
+    <div class="msg bot">
+      <div class="avatar">AI</div>
+      <div class="bubble">
+        Hi! I'm here to help you find community resources across New York City. Whether you need help with school, financial aid, job training, or housing — just ask or tap a topic above. What can I help you with?
+      </div>
+    </div>
+  </div>
+
+  <div id="input-row">
+    <input id="user-input" type="text" placeholder="Ask me anything about NYC resources..." onkeydown="if(event.key==='Enter' && !event.shiftKey) sendMsg()" />
+    <button id="send-btn" onclick="sendMsg()">Send</button>
+  </div>
+
+  <p class="disclaimer">This tool provides general guidance. Always verify with official NYC agencies for the most current information.</p>
+</main>
+
+<footer>
+  Built with Claude AI &nbsp;·&nbsp; <a href="https://www.anthropic.com" target="_blank">Anthropic</a> &nbsp;·&nbsp; Created to help NYC residents navigate community resources
+</footer>
+
+<script>
+const chatBox = document.getElementById('chat-box');
+const input = document.getElementById('user-input');
+const btn = document.getElementById('send-btn');
+const history = [];
+
+const SYSTEM = `You are a knowledgeable, warm NYC community resource assistant. You help New York City residents find resources for education, financial aid, employment, housing, and community programs. You have deep knowledge of:
+
+EDUCATION:
+- CUNY system (community colleges and 4-year schools), open admissions, low tuition (~$3,400/semester)
+- FAFSA application process and deadlines
+- TAP (Tuition Assistance Program) - NY State grant up to ~$5,000/year for low-income residents
+- Pell Grant - federal grant, doesn't need to be repaid
+- Excelsior Scholarship - covers tuition after Pell Grant for incomes under $125k (hesc.ny.gov)
+- Satisfactory Academic Progress (SAP) appeals for students who lost aid
+- CUNY payment plans and balance appeals through Bursar's office
+
+JOBS & TRAINING:
+- Per Scholas - free tech training in NYC, highly reputable
+- NYC Tech Talent Pipeline - free programs connecting NYers to tech jobs
+- Workforce1 Career Centers - free job placement, may fund schooling
+- NYC Small Business Services
+- NYS Department of Labor unemployment benefits
+
+HOUSING:
+- NYCHA public housing applications
+- NYC Housing Connect for affordable housing lotteries
+- HRA (Human Resources Administration) emergency assistance
+- Section 8 / Housing Choice Voucher program
+
+EMERGENCY & GENERAL:
+- HRA benefits (food stamps/SNAP, Medicaid, cash assistance)
+- 311 for city services
+- NYC Care for healthcare
+- Food pantries and community fridges
+
+Keep responses friendly, specific to NYC, and practical. Always include the next concrete step the person can take. Keep answers to 3-5 sentences unless more detail is clearly needed. Use plain language — no jargon.`;
+
+function addMsg(role, text) {
+  const div = document.createElement('div');
+  div.className = 'msg ' + (role === 'user' ? 'user' : 'bot');
+  const av = document.createElement('div');
+  av.className = 'avatar';
+  av.textContent = role === 'user' ? 'You' : 'AI';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble';
+  bubble.textContent = text;
+  div.appendChild(av);
+  div.appendChild(bubble);
+  chatBox.appendChild(div);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function addTyping() {
+  const div = document.createElement('div');
+  div.className = 'msg bot';
+  div.id = 'typing-indicator';
+  const av = document.createElement('div');
+  av.className = 'avatar';
+  av.textContent = 'AI';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble typing';
+  bubble.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+  div.appendChild(av);
+  div.appendChild(bubble);
+  chatBox.appendChild(div);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typing-indicator');
+  if (t) t.remove();
+}
+
+async function sendChip(text) {
+  input.value = text;
+  await sendMsg();
+}
+
+async function sendMsg() {
+  const text = input.value.trim();
+  if (!text || btn.disabled) return;
+  input.value = '';
+  btn.disabled = true;
+
+  addMsg('user', text);
+  history.push({ role: 'user', content: text });
+  addTyping();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+       x-api-key': 
+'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',
+        'anthropic-version': '2023-06-01'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        system: SYSTEM,
+        messages: history
+      })
+    });
+    const data = await res.json();
+    const reply = data.content?.[0]?.text || "I'm sorry, I couldn't get a response right now. Please try again.";
+    removeTyping();
+    addMsg('bot', reply);
+    history.push({ role: 'assistant', content: reply });
+  } catch(e) {
+    removeTyping();
+    addMsg('bot', 'Something went wrong. Please check your connection and try again.');
+  }
+
+  btn.disabled = false;
+  input.focus();
+}
+</script>
+</body>
+</html>
